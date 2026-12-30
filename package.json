@@ -1,5 +1,5 @@
 {
-    "name": "book_store",
+    "name": "elharafesh",
     "version": "0.1.0",
     "private": true,
     "type": "module",
@@ -13,21 +13,15 @@
     },
     "dependencies": {
         "@tanstack/react-query": "^5.90.2",
-        "browser-image-compression": "^2.0.2",
         "firebase": "^12.4.0",
-        "framer-motion": "^12.23.22",
         "react": "^19.1.0",
         "react-dom": "^19.1.0",
         "react-hot-toast": "^2.6.0",
         "react-icons": "^5.5.0",
-        "react-lazy-load-image-component": "^1.6.3",
         "react-router-dom": "^7.7.0",
-        "react-scripts": "5.0.1",
-        "react-spinners": "^0.17.0",
-        "swiper": "^12.0.2"
+        "react-scripts": "5.0.1"
     },
     "devDependencies": {
-        "@tailwindcss/postcss": "^4.1.11",
         "autoprefixer": "^10.4.21",
         "husky": "^8.0.0",
         "postcss": "^8.5.6",

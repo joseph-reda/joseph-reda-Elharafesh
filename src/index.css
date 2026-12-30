@@ -2,13 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-@import "swiper/css";
-@import "swiper/css/navigation";
-@import "swiper/css/pagination";
+@layer base {
+    html {
+        direction: rtl;
+        -webkit-tap-highlight-color: transparent;
+    }
+    body {
+        @apply bg-paper font-sans text-ink antialiased;
+        font-size: 16px;
+        line-height: 1.7;
+    }
+    :focus-visible {
+        @apply outline outline-2 outline-offset-2 outline-nile;
+    }
+    ::selection {
+        @apply bg-ochre-soft text-ink;
+    }
+}
 
+@layer components {
+    .btn {
+        @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-2.5 font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    }
+    .btn-primary {
+        @apply btn bg-nile text-sheet hover:bg-nile-dark;
+    }
+    .btn-quiet {
+        @apply btn border border-line bg-sheet text-ink hover:border-ink;
+    }
+    .btn-whatsapp {
+        @apply btn bg-[#1F7A4D] text-white hover:bg-[#186440];
+    }
+    .field {
+        @apply w-full rounded-md border border-line bg-sheet px-4 py-2.5 text-ink placeholder:text-muted/70 focus:border-nile focus:outline-none;
+    }
+    .label {
+        @apply mb-1 block text-sm font-medium text-muted;
+    }
+    /* بطاقة السعر: زي التيكت اللي بتتلزق على ضهر الكتاب في سوق ديانا */
+    .price-tag {
+        @apply inline-block rounded-sm bg-ochre px-2.5 py-0.5 font-bold text-ink;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 8px 50%);
+        padding-left: 1rem;
+    }
+    /* ختم «اتباع» */
+    .stamp {
+        @apply inline-block rounded-md border-[3px] border-stamp px-3 py-1 font-display text-2xl text-stamp;
+        transform: rotate(-12deg);
+        background: rgba(246, 245, 241, 0.85);
+        mix-blend-mode: multiply;
+    }
+}
 
-html {
-    direction: rtl;
-    text-align: right;
-    font-family: 'Tajawal', 'Cairo', sans-serif;
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

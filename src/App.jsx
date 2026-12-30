@@ -1,86 +1,76 @@
 // src/App.jsx
-import React, { lazy, Suspense } from "react";
-import { Routes, Route } from "react-router-dom";
-import { ClipLoader } from "react-spinners";
+import { lazy, Suspense } from "react";
+import { Routes, Route, Outlet } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import ScrollManager from "./components/ScrollManager";
+import { Loading } from "./components/States";
+import Home from "./pages/Home";
 
-// مكونات عامة
-import Navbar from "./components/Navbar.jsx";
-import Footer from "./components/Footer.jsx";
-import SearchBar from "./components/SearchBar.jsx";
-import ScrollToTopButton from "./components/ScrollTopButton.jsx";
+const Category = lazy(() => import("./pages/Category"));
+const BookDetails = lazy(() => import("./pages/BookDetails"));
+const Cart = lazy(() => import("./pages/Cart"));
+const Contact = lazy(() => import("./pages/Contact"));
+const Search = lazy(() => import("./pages/Search"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
-// صفحات الإدارة
-import AdminLogin from "./pages/admin/AdminLogin.jsx";
-import ManageBooks from "./pages/admin/ManageBooks.jsx";
-import ProtectedRoute from "./pages/admin/ProtectedRoute.jsx";
-import ScrollManager from "./components/ScrollManager.jsx";
+// لوحة التحكم في ملف لوحدها، فالزوار مش بينزّلوها
+const AdminLogin = lazy(() => import("./pages/admin/AdminLogin"));
+const ManageBooks = lazy(() => import("./pages/admin/ManageBooks"));
+const ProtectedRoute = lazy(() => import("./pages/admin/ProtectedRoute"));
 
-// الصفحات العامة (Lazy loading)
-const Home = lazy(() => import("./pages/Home.jsx"));
-const Category = lazy(() => import("./pages/Category.jsx"));
-const BookDetails = lazy(() => import("./pages/BookDetails.jsx"));
-const Cart = lazy(() => import("./pages/Cart.jsx"));
-const Contact = lazy(() => import("./pages/Contact.jsx"));
-const SearchResults = lazy(() => import("./pages/SearchResults.jsx"));
-const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+function SiteLayout() {
+    return (
+        <div className="flex min-h-screen flex-col">
+            <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:right-4 focus:top-4 focus:z-50 focus:rounded focus:bg-ochre focus:px-3 focus:py-2">
+                اقفز للمحتوى
+            </a>
+            <Header />
+            <main id="main" className="flex-1">
+                <Suspense fallback={<Loading label="بنفتح الصفحة" />}>
+                    <Outlet />
+                </Suspense>
+            </main>
+            <Footer />
+        </div>
+    );
+}
 
 export default function App() {
     return (
-        <div className="font-sans bg-gray-50 min-h-screen flex flex-col" dir="rtl">
-            <ScrollManager /> {/* ✅ هذا يحل محل ScrollToTop */}
-
+        <>
+            <ScrollManager />
+            <Toaster
+                position="bottom-center"
+                toastOptions={{
+                    duration: 2500,
+                    style: { background: "#17231E", color: "#F6F5F1", fontFamily: "inherit", borderRadius: 4 },
+                }}
+            />
             <Routes>
-                {/* صفحات الإدارة */}
-                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/login" element={<Suspense fallback={<Loading />}><AdminLogin /></Suspense>} />
                 <Route
                     path="/admin/manage-books"
                     element={
-                        <ProtectedRoute>
-                            <ManageBooks />
-                        </ProtectedRoute>
+                        <Suspense fallback={<Loading />}>
+                            <ProtectedRoute>
+                                <ManageBooks />
+                            </ProtectedRoute>
+                        </Suspense>
                     }
                 />
-
-                {/* باقي الموقع */}
-                <Route
-                    path="*"
-                    element={
-                        <>
-                            <Navbar />
-                            <div className="bg-white shadow-sm border-b border-gray-200 py-4 px-6 sticky top-0 z-40">
-                                <SearchBar />
-                            </div>
-
-                            <main className="flex-1">
-                                <Suspense
-                                    fallback={
-                                        <div className="min-h-screen flex items-center justify-center bg-gray-50">
-                                            <div className="text-center">
-                                                <ClipLoader size={70} color="#4F46E5" />
-                                                <p className="mt-6 text-xl text-gray-600">جاري التحميل...</p>
-                                            </div>
-                                        </div>
-                                    }
-                                >
-                                    <Routes>
-                                        <Route path="/" element={<Home />} />
-                                        <Route path="/book/:id" element={<BookDetails />} />
-                                        <Route path="/category" element={<Category />} />
-                                        <Route path="/category/:name" element={<Category />} />
-                                        <Route path="/cart" element={<Cart />} />
-                                        <Route path="/contact" element={<Contact />} />
-                                        <Route path="/search" element={<SearchResults />} />
-                                        <Route path="*" element={<NotFound />} />
-                                    </Routes>
-                                </Suspense>
-                            </main>
-
-                            <Footer />
-                            <ScrollToTopButton />
-                        </>
-                    }
-                />
+                <Route element={<SiteLayout />}>
+                    <Route index element={<Home />} />
+                    <Route path="category" element={<Category />} />
+                    <Route path="category/:name" element={<Category />} />
+                    <Route path="book/:id" element={<BookDetails />} />
+                    <Route path="cart" element={<Cart />} />
+                    <Route path="contact" element={<Contact />} />
+                    <Route path="search" element={<Search />} />
+                    <Route path="*" element={<NotFound />} />
+                </Route>
             </Routes>
-        </div>
+        </>
     );
 }

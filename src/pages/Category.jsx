@@ -1,97 +1,73 @@
-// src/pages/Category.jsx ← الكود النهائي الصحيح
-
-import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import InfiniteBookGrid from "../components/InfiniteBookGrid";
-import { ClipLoader } from "react-spinners";
-import { fetchBooks } from "../services/booksService";
-
-const FIXED_CATEGORIES = [
-    "تاريخ وسياسة",
-    "فلسفة وعلم نفس",
-    "ادب",
-    "شعر ومسرح"
-];
+// src/pages/Category.jsx
+import { useMemo, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useBooks } from "../services/books";
+import BookGrid from "../components/BookGrid";
+import CategoryTabs from "../components/CategoryTabs";
+import { Loading, ErrorState } from "../components/States";
+import { CATEGORIES, BOOK_TYPES } from "../config";
+import NotFound from "./NotFound";
 
 export default function Category() {
     const { name } = useParams();
-    const navigate = useNavigate();
-    const [filteredBooks, setFilteredBooks] = useState(null); // null = لسه ما اتحملش
-    const [loading, setLoading] = useState(true);
+    const category = name ? decodeURIComponent(name) : null;
+    const { data: books = [], isLoading, error, refetch } = useBooks();
+    const [showSold, setShowSold] = useState(false);
+    const [type, setType] = useState("");
 
-    useEffect(() => {
-        const loadAndFilter = async () => {
-            try {
-                setLoading(true);
-                const books = await fetchBooks(); // 👈 سيأتي الكتب مرتّبة من fetchBooks
+    const list = useMemo(
+        () =>
+            books.filter(
+                (b) =>
+                    (!category || b.category === category) &&
+                    (showSold || b.status === "available") &&
+                    (!type || b.type === type)
+            ),
+        [books, category, showSold, type]
+    );
 
-                if (name && name !== "all" && FIXED_CATEGORIES.includes(name)) {
-                    const filtered = books.filter(book => book.category === name);
-                    setFilteredBooks(filtered);
-                } else {
-                    setFilteredBooks(books);
-                }
-            } catch (error) {
-                console.error(error);
-                setFilteredBooks([]);
-            } finally {
-                setLoading(false);
-            }
-        };
+    const counts = useMemo(
+        () =>
+            Object.fromEntries(
+                CATEGORIES.map((c) => [c, books.filter((b) => b.category === c && b.status === "available").length])
+            ),
+        [books]
+    );
 
-        loadAndFilter();
-    }, [name]);
-
-    if (loading) {
-        return (
-            <div className="min-h-screen flex items-center justify-center">
-                <ClipLoader size={70} color="#4F46E5" />
-            </div>
-        );
-    }
+    if (category && category !== "all" && !CATEGORIES.includes(category)) return <NotFound />;
 
     return (
-        <div className="py-12 px-4 max-w-7xl mx-auto" dir="rtl">
-            <motion.h1
-                initial={{ opacity: 0, y: -30 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-4xl md:text-5xl font-extrabold text-center mb-12 bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent"
-            >
-                {name && name !== "all" ? `تصنيف: ${name}` : "جميع الكتب"}
-            </motion.h1>
+        <div className="mx-auto max-w-shelf px-4 pt-10">
+            <h1 className="font-display text-5xl text-nile">{category && category !== "all" ? category : "كل الكتب"}</h1>
 
-            <div className="flex flex-wrap justify-center gap-4 mb-12">
-                <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => navigate("/category")}
-                    className={`px-8 py-4 rounded-xl font-bold text-lg transition-all ${!name || name === "all"
-                        ? "bg-blue-600 text-white shadow-lg"
-                        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                        }`}
-                >
-                    جميع الكتب
-                </motion.button>
-
-                {FIXED_CATEGORIES.map((cat) => (
-                    <motion.button
-                        key={cat}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        onClick={() => navigate(`/category/${cat}`)}
-                        className={`px-8 py-4 rounded-xl font-bold text-lg transition-all ${name === cat
-                            ? "bg-blue-600 text-white shadow-lg"
-                            : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-                            }`}
-                    >
-                        {cat}
-                    </motion.button>
-                ))}
+            <div className="mt-6 space-y-4">
+                <CategoryTabs counts={isLoading ? {} : counts} />
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                    <label className="flex items-center gap-2">
+                        <span className="text-muted">النوع</span>
+                        <select value={type} onChange={(e) => setType(e.target.value)} className="field w-auto py-1.5">
+                            <option value="">الكل</option>
+                            {BOOK_TYPES.map((t) => (
+                                <option key={t}>{t}</option>
+                            ))}
+                        </select>
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                            type="checkbox"
+                            checked={showSold}
+                            onChange={(e) => setShowSold(e.target.checked)}
+                            className="h-4 w-4 accent-nile"
+                        />
+                        اعرض الكتب اللي اتباعت كمان
+                    </label>
+                    {!isLoading && <span className="text-muted">{list.length} كتاب</span>}
+                </div>
             </div>
 
-            {/* هنا المفتاح: نبعت الكتب المفلترة للـ Grid */}
-            <InfiniteBookGrid filteredBooks={filteredBooks} />
+            <div className="mt-8">
+                {isLoading ? <Loading /> : error ? <ErrorState onRetry={refetch} /> : <BookGrid books={list} />}
+            </div>
         </div>
     );
 }

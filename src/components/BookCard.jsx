@@ -1,152 +1,70 @@
-// src/components/BookCard.jsx - النسخة المحسنة
+// src/components/BookCard.jsx
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
-import { LazyLoadImage } from "react-lazy-load-image-component";
-import "react-lazy-load-image-component/src/effects/blur.css";
-import { FiShoppingCart, FiTrash2, FiImage } from "react-icons/fi";
+import { FiPlus, FiCheck } from "react-icons/fi";
 import { useCart } from "../context/CartContext";
-import { useState } from "react";
+import { thumb } from "../services/cloudinary";
 
-export default function BookCard({ book }) {
-    const { addToCart, removeFromCart, isInCart } = useCart();
-    const [currentImageIndex, setCurrentImageIndex] = useState(0);
-
-    if (!book || !book.id) {
-        console.warn("BookCard: كتاب بدون id", book);
-        return null;
-    }
-
-    const inCart = isInCart(book.id);
-
-    // تأكد من أن images هي array
-    const images = Array.isArray(book.images) 
-        ? book.images.filter(img => img && img.trim() !== "")
-        : book.images 
-            ? [book.images].filter(img => img && img.trim() !== "")
-            : [];
-
-    // الصورة الحالية
-    const currentImage = images.length > 0 
-        ? images[currentImageIndex] 
-        : "/placeholder.jpg";
-
-    // التالي والصورة السابقة
-    const nextImage = () => {
-        setCurrentImageIndex((prev) => (prev + 1) % images.length);
-    };
-
-    const prevImage = () => {
-        setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
-    };
+export default function BookCard({ book, eager = false }) {
+    const { has, toggle } = useCart();
+    const sold = book.status === "sold";
+    const inCart = has(book.id);
+    const cover = book.images[0];
 
     return (
-        <motion.div
-            whileHover={{ y: -10, scale: 1.04 }}
-            transition={{ type: "spring", stiffness: 300 }}
-            className="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-2xl transition-all duration-300"
-        >
-            {/* صورة الكتاب مع إمكانية التنقل */}
-            <Link to={`/book/${book.id}`} className="block">
-                <div className="relative overflow-hidden bg-gray-100 aspect-[3/4] group">
-                    <LazyLoadImage
-                        src={currentImage}
-                        alt={book.title}
-                        effect="blur"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        wrapperClassName="w-full h-full"
-                    />
-                    
-                    {/* مؤشر الصور إذا كان هناك أكثر من صورة */}
-                    {images.length > 1 && (
-                        <>
-                            {/* أزرار التنقل */}
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    prevImage();
-                                }}
-                                className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 text-gray-800 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-md hover:bg-white"
-                            >
-                                ◀
-                            </button>
-                            
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    nextImage();
-                                }}
-                                className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 text-gray-800 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-md hover:bg-white"
-                            >
-                                ▶
-                            </button>
-                            
-                            {/* مؤشر النقاط */}
-                            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-                                {images.map((_, idx) => (
-                                    <div
-                                        key={idx}
-                                        className={`w-2 h-2 rounded-full transition-all ${
-                                            idx === currentImageIndex 
-                                                ? "bg-blue-600 scale-125" 
-                                                : "bg-white/70"
-                                        }`}
-                                    />
-                                ))}
-                            </div>
-                            
-                            {/* شارة عدد الصور */}
-                            <div className="absolute top-3 left-3 bg-black/70 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
-                                <FiImage size={10} />
-                                <span>{images.length}</span>
-                            </div>
-                        </>
-                    )}
-                    
-                    {book.status === "sold" && (
-                        <div className="absolute inset-0 bg-black/70 flex items-center justify-center">
-                            <span className="text-white text-3xl font-bold drop-shadow-2xl">
-                                تم البيع
-                            </span>
-                        </div>
-                    )}
-                </div>
+        <article className="group relative flex flex-col">
+            <Link
+                to={`/book/${book.id}`}
+                className="relative block aspect-[3/4] overflow-hidden rounded-sm bg-nile-soft shadow-[0_1px_0_#CFCBC0,0_8px_16px_-12px_rgba(23,35,30,.45)]"
+            >
+                <img
+                    src={cover ? thumb(cover, 480) : "/placeholder.svg"}
+                    alt={`غلاف ${book.title}`}
+                    loading={eager ? "eager" : "lazy"}
+                    decoding="async"
+                    className={`h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] ${
+                        sold ? "grayscale-[.85] opacity-70" : ""
+                    }`}
+                />
+                {sold && (
+                    <span className="absolute inset-0 grid place-items-center">
+                        <span className="stamp">اتباع</span>
+                    </span>
+                )}
+                {book.images.length > 1 && !sold && (
+                    <span className="absolute bottom-2 right-2 rounded-sm bg-ink/75 px-1.5 text-xs text-sheet">
+                        {book.images.length} صور
+                    </span>
+                )}
             </Link>
 
-            <div className="p-5">
-                <Link to={`/book/${book.id}`} className="block">
-                    <h3 className="font-bold text-lg text-gray-800 hover:text-blue-600 transition line-clamp-2 min-h-14">
+            <div className="flex flex-1 flex-col pt-3">
+                <h3 className="line-clamp-2 font-bold leading-snug">
+                    <Link to={`/book/${book.id}`} className="hover:text-nile">
                         {book.title}
-                    </h3>
-                </Link>
-
-                <p className="text-gray-600 text-sm mt-1">{book.author || "غير معروف"}</p>
-
-                <div className="flex items-center justify-between mt-5">
-                    <span className="text-2xl font-bold text-indigo-600">
-                        {book.price ? `${book.price} ج.م` : "غير محدد"}
-                    </span>
-
-                    {book.id && book.status !== "sold" && (
+                    </Link>
+                </h3>
+                <p className="mt-0.5 line-clamp-1 text-sm text-muted">{book.author}</p>
+                <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+                    {sold ? (
+                        <span className="text-sm text-muted line-through">{book.price} ج.م</span>
+                    ) : (
+                        <span className="price-tag">{book.price} ج.م</span>
+                    )}
+                    {!sold && (
                         <button
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                inCart ? removeFromCart(book.id) : addToCart(book);
-                            }}
-                            className={`p-3.5 rounded-full transition-all duration-200 ${
-                                inCart
-                                    ? "bg-red-100 text-red-600 hover:bg-red-200"
-                                    : "bg-green-100 text-green-700 hover:bg-green-200"
+                            type="button"
+                            onClick={() => toggle(book)}
+                            aria-pressed={inCart}
+                            aria-label={inCart ? `شيل ${book.title} من الحجز` : `احجز ${book.title}`}
+                            className={`grid h-9 w-9 place-items-center rounded-full border transition-colors ${
+                                inCart ? "border-nile bg-nile text-sheet" : "border-line text-ink hover:border-nile hover:text-nile"
                             }`}
                         >
-                            {inCart ? <FiTrash2 size={23} /> : <FiShoppingCart size={23} />}
+                            {inCart ? <FiCheck size={18} /> : <FiPlus size={18} />}
                         </button>
                     )}
                 </div>
             </div>
-        </motion.div>
+        </article>
     );
-}   
+}

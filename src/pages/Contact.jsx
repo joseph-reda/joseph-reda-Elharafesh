@@ -1,122 +1,42 @@
-// ✅ src/pages/Contact.jsx
-import { motion } from "framer-motion";
-import {
-    FaWhatsapp,
-    FaFacebook,
-    FaEnvelope,
-    FaMapMarkerAlt,
-} from "react-icons/fa";
+// src/pages/Contact.jsx
+import { FaWhatsapp, FaFacebook, FaEnvelope } from "react-icons/fa";
+import { STORE, whatsappLink } from "../config";
 
 export default function Contact() {
-    const contacts = [
-        {
-            icon: <FaWhatsapp className="text-white text-2xl" />,
-            label: "واتساب",
-            value: "01034345458",
-            link: "https://wa.me/201034345458",
-            color: "from-green-500 to-green-600",
-        },
-        {
-            icon: <FaFacebook className="text-white text-2xl" />,
-            label: "فيسبوك",
-            value: "/harafesh.books",
-            link: "https://www.facebook.com/share/1ACxYSibvC/",
-            color: "from-blue-500 to-blue-600",
-        },
-        {
-            icon: <FaMapMarkerAlt className="text-white text-2xl" />,
-            label: "العنوان",
-            value: "شارع التحرير، وسط البلد، القاهرة",
-            color: "from-red-500 to-red-600",
-        },
-        {
-            icon: <FaEnvelope className="text-white text-2xl" />,
-            label: "البريد الإلكتروني",
-            value: "alhrafyshllktb@gmail.com",
-            link: "mailto:alhrafyshllktb@gmail.com",
-            color: "from-gray-500 to-gray-600",
-        },
+    const rows = [
+        ["الحجز", "ابعت اسم الكتاب أو صورته على واتساب أو فيسبوك، أو ابعت قايمة الحجز من الموقع."],
+        ["الدفع", `فودافون كاش على ${STORE.vodafoneCash}، أو إنستاباي على ${STORE.instapay}.`],
+        ["الاستلام", `كل يوم ${STORE.marketDay} في ${STORE.market}، أو بالبريد المصري لكل المحافظات.`],
+        ["الشحن", `من ${STORE.shippingFrom} جنيه، وبيزيد حسب وزن الكتب وعددها.`],
+        ["كتب جديدة", `بننزل كتب جديدة ${STORE.newBooksSchedule}.`],
     ];
 
     return (
-        <main className="max-w-5xl mx-auto px-4 py-16 text-right font-sans space-y-12">
-            {/* 🧭 العنوان الرئيسي */}
-            <motion.div
-                initial={{ opacity: 0, y: -30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="text-center"
-            >
-                <h1 className="text-4xl font-extrabold text-blue-800 mb-4">
-                    📞 تواصل معنا
-                </h1>
-                <p className="text-gray-700 text-lg max-w-2xl mx-auto leading-relaxed">
-                    نحن هنا للإجابة على جميع استفساراتك ومساعدتك في أي وقت. اختر وسيلة
-                    التواصل المفضلة لديك 👇
-                </p>
-            </motion.div>
+        <div className="mx-auto max-w-3xl px-4 pt-10">
+            <h1 className="font-display text-5xl text-nile">إزاي تحجز</h1>
 
-            {/* 💬 بطاقات التواصل */}
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={{
-                    hidden: { opacity: 0 },
-                    visible: {
-                        opacity: 1,
-                        transition: { staggerChildren: 0.15 },
-                    },
-                }}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-6"
-            >
-                {contacts.map((item, index) => (
-                    <motion.div
-                        key={index}
-                        variants={{
-                            hidden: { opacity: 0, y: 30 },
-                            visible: { opacity: 1, y: 0 },
-                        }}
-                        className="flex items-center gap-4 p-6 bg-white/90 backdrop-blur-sm rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 border border-gray-100 transition-all duration-300"
-                    >
-                        {/* 🎯 الأيقونة داخل دائرة ملونة */}
-                        <div
-                            className={`flex items-center justify-center w-14 h-14 rounded-full bg-gradient-to-r ${item.color} shadow-md`}
-                        >
-                            {item.icon}
-                        </div>
-
-                        {/* 📄 المعلومات */}
-                        <div className="flex-1">
-                            <p className="text-sm text-gray-500 mb-1">{item.label}</p>
-                            {item.link ? (
-                                <a
-                                    href={item.link}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="text-blue-700 font-semibold hover:underline text-lg"
-                                >
-                                    {item.value}
-                                </a>
-                            ) : (
-                                <p className="font-semibold text-gray-800 text-lg">
-                                    {item.value}
-                                </p>
-                            )}
-                        </div>
-                    </motion.div>
+            <dl className="mt-8 divide-y divide-line border-y border-line">
+                {rows.map(([k, v]) => (
+                    <div key={k} className="grid gap-1 py-4 sm:grid-cols-[8rem_1fr]">
+                        <dt className="font-bold">{k}</dt>
+                        <dd className="text-ink/85">{v}</dd>
+                    </div>
                 ))}
-            </motion.div>
+            </dl>
 
-            {/* 🗺️ خريطة الموقع (اختياري مستقبلاً) */}
-            {/* <div className="rounded-2xl overflow-hidden shadow-lg mt-12">
-                <iframe
-                    title="موقعنا"
-                    src="https://www.google.com/maps/embed?...your-location..."
-                    className="w-full h-80 border-0"
-                    allowFullScreen
-                    loading="lazy"
-                ></iframe>
-            </div> */}
-        </main>
+            <h2 className="mt-12 text-xl font-bold">كلّمنا</h2>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-whatsapp py-3">
+                    <FaWhatsapp aria-hidden /> <span dir="ltr">{STORE.phoneDisplay}</span>
+                </a>
+                <a href={STORE.facebook} target="_blank" rel="noopener noreferrer" className="btn-quiet py-3">
+                    <FaFacebook aria-hidden /> فيسبوك
+                </a>
+                <a href={`mailto:${STORE.email}`} className="btn-quiet py-3">
+                    <FaEnvelope aria-hidden /> إيميل
+                </a>
+            </div>
+            <p className="mt-6 text-sm text-muted">{STORE.address}</p>
+        </div>
     );
 }

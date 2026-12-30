@@ -1,232 +1,130 @@
 // src/pages/Cart.jsx
-import { useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { FiTrash2, FiPlus, FiMinus } from "react-icons/fi";
-import { FaWhatsapp } from "react-icons/fa";
-import { useCart } from "../context/CartContext";
 import { Link } from "react-router-dom";
-import toast from "react-hot-toast";
+import { useMemo } from "react";
+import { FaWhatsapp } from "react-icons/fa";
+import { FiX } from "react-icons/fi";
+import { useCart } from "../context/CartContext";
+import { useBooks } from "../services/books";
+import { thumb } from "../services/cloudinary";
+import { Loading } from "../components/States";
+import { STORE, whatsappLink } from "../config";
 
 export default function Cart() {
-    const { cart, removeFromCart, updateQuantity, clearCart } = useCart();
+    const { ids, remove, clear } = useCart();
+    const { data: books = [], isLoading } = useBooks();
 
-    const totalPrice = cart.reduce(
-        (sum, book) => sum + (parseFloat(book.price) || 0) * (book.quantity || 1),
-        0
-    );
+    // السعر والحالة من القاعدة دايماً، مش من نسخة قديمة
+    const { items, gone } = useMemo(() => {
+        const map = new Map(books.map((b) => [b.id, b]));
+        const items = [];
+        const gone = [];
+        ids.forEach((id) => {
+            const b = map.get(id);
+            if (!b) gone.push(id);
+            else if (b.status === "sold") gone.push(b);
+            else items.push(b);
+        });
+        return { items, gone };
+    }, [books, ids]);
 
-    const BASE_URL = window.location.origin;
-
-    // رسالة واتساب احترافية (مفصولة عن الـ map عشان ما يحصلش خطأ)
-    const orderLines = cart.map((book, i) => {
-        const qty = book.quantity > 1 ? ` × ${book.quantity}` : "";
-        return `${i + 1}. ${book.title}
-   المؤلف: ${book.author}
-   السعر: ${book.price} ج.م${qty}
-   الرابط: ${BASE_URL}/book/${book.id}`;
-    });
-
-    const whatsappMessage = [
-        "مكتبة الحرافيش للكتب المستعملة",
-        "شكرًا لاختيارك كتبك من عندنا!",
+    const total = items.reduce((s, b) => s + b.price, 0);
+    const origin = window.location.origin;
+    const message = [
+        "أهلاً مكتبة الحرافيش، عايز أحجز الكتب دي:",
         "",
-        "طلب حجز كتب:",
-        "━━━━━━━━━━━━━━━━━━",
-        ...orderLines,
-        "━━━━━━━━━━━━━━━━━━",
-        `الإجمالي: *${totalPrice.toFixed(2)} جنيه مصري*`,
+        ...items.map((b, i) => `${i + 1}. ${b.title} - ${b.author} (${b.price} ج.م)\n${origin}/book/${b.id}`),
         "",
-        "يرجى تأكيد الطلب لتجهيز الكتب فورًا",
-        "نشكرك على ثقتك فينا – مكتبة الحرافيش",
+        `الإجمالي: ${total} ج.م (من غير الشحن)`,
     ].join("\n");
 
-    const whatsappUrl = `https://wa.me/201034345458?text=${encodeURIComponent(
-        whatsappMessage
-    )}`;
+    if (isLoading && ids.length) return <Loading label="بنجهّز الحجز" />;
 
-    useEffect(() => {
-        window.scrollTo(0, 0);
-    }, []);
-
-    // حالة السلة فارغة
-    if (cart.length === 0) {
+    if (!ids.length) {
         return (
-            <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 py-20 flex items-center justify-center"
-            >
-                <div className="text-center">
-                    <div className="text-9xl mb-8">Empty Cart</div>
-                    <h2 className="text-4xl font-bold text-gray-700 mb-4">السلة فارغة</h2>
-                    <p className="text-xl text-gray-600 mb-8">
-                        ابدأ التسوق الآن واختر كتبك المفضلة
-                    </p>
-                    <Link
-                        to="/category"
-                        className="inline-block bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-10 py-4 rounded-2xl text-xl font-bold shadow-lg transition transform hover:scale-105"
-                    >
-                        تصفح الكتب
-                    </Link>
-                </div>
-            </motion.div>
+            <div className="mx-auto max-w-md px-4 py-24 text-center">
+                <h1 className="font-display text-5xl text-nile">قايمة الحجز فاضية</h1>
+                <p className="mt-4 text-muted">دوس على + جنب أي كتاب عشان يتضاف هنا، وبعدين ابعت الحجز كله في رسالة واحدة.</p>
+                <Link to="/category" className="btn-primary mt-6">
+                    تصفّح الكتب
+                </Link>
+            </div>
         );
     }
 
     return (
-        <>
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-blue-50 py-12 px-4">
-                <div className="max-w-5xl mx-auto">
-                    <motion.h1
-                        initial={{ opacity: 0, y: -30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        className="text-4xl md:text-5xl font-extrabold text-center mb-12 bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent"
-                    >
-                        سلة التسوق
-                    </motion.h1>
+        <div className="mx-auto max-w-shelf px-4 pt-10">
+            <h1 className="font-display text-5xl text-nile">قايمة الحجز</h1>
 
-                    <div className="grid lg:grid-cols-3 gap-8">
-                        {/* قائمة الكتب */}
-                        <div className="lg:col-span-2 space-y-6">
-                            <AnimatePresence>
-                                {cart.map((book) => (
-                                    <motion.div
-                                        key={book.id}
-                                        layout
-                                        initial={{ opacity: 0, x: -50 }}
-                                        animate={{ opacity: 1, x: 0 }}
-                                        exit={{ opacity: 0, x: 100, scale: 0.9 }}
-                                        className="bg-white rounded-2xl shadow-xl overflow-hidden hover:shadow-2xl transition-shadow"
-                                    >
-                                        <div className="flex items-center p-6 gap-6">
-                                            <Link to={`/book/${book.id}`} className="flex-shrink-0">
-                                                <img
-                                                    src={book.images?.[0] || "/placeholder.png"}
-                                                    alt={book.title}
-                                                    className="w-28 h-40 object-cover rounded-xl shadow-md hover:scale-105 transition-transform"
-                                                />
-                                            </Link>
-
-                                            <div className="flex-1">
-                                                <Link
-                                                    to={`/book/${book.id}`}
-                                                    className="block font-bold text-xl text-gray-800 hover:text-blue-600 transition mb-2"
-                                                >
-                                                    {book.title}
-                                                </Link>
-                                                <p className="text-gray-600 mb-3">المؤلف: {book.author}</p>
-
-                                                <div className="flex items-center gap-4 mb-4">
-                                                    <span className="text-lg font-medium text-gray-700">الكمية:</span>
-                                                    <div className="flex items-center bg-gray-100 rounded-full">
-                                                        <button
-                                                            onClick={() =>
-                                                                updateQuantity(book.id, (book.quantity || 1) - 1)
-                                                            }
-                                                            disabled={(book.quantity || 1) <= 1}
-                                                            className="p-2 hover:bg-gray-200 rounded-full transition disabled:opacity-50"
-                                                        >
-                                                            <FiMinus />
-                                                        </button>
-                                                        <span className="w-12 text-center font-bold text-lg">
-                                                            {book.quantity || 1}
-                                                        </span>
-                                                        <button
-                                                            onClick={() =>
-                                                                updateQuantity(book.id, (book.quantity || 1) + 1)
-                                                            }
-                                                            className="p-2 hover:bg-gray-200 rounded-full transition"
-                                                        >
-                                                            <FiPlus />
-                                                        </button>
-                                                    </div>
-                                                </div>
-
-                                                <div className="flex items-center justify-between">
-                                                    <span className="text-2xl font-bold text-indigo-600">
-                                                        {book.price} ج.م
-                                                    </span>
-                                                    {book.quantity > 1 && (
-                                                        <span className="text-lg text-gray-600">
-                                                            = {(book.price * book.quantity).toFixed(2)} ج.م
-                                                        </span>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <button
-                                                onClick={() => {
-                                                    removeFromCart(book.id);
-                                                    toast.success("تم إزالة الكتاب من السلة", {
-                                                        icon: "Trash",
-                                                        style: { background: "#fef2f2", color: "#991b1b" },
-                                                    });
-                                                }}
-                                                className="text-red-500 hover:text-red-700 p-3 rounded-full hover:bg-red-50 transition"
-                                            >
-                                                <FiTrash2 size={24} />
-                                            </button>
-                                        </div>
-                                    </motion.div>
-                                ))}
-                            </AnimatePresence>
+            <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_22rem]">
+                <div>
+                    {gone.length > 0 && (
+                        <div role="status" className="mb-6 flex items-center justify-between gap-4 rounded-sm border border-stamp/40 bg-stamp/5 px-4 py-3 text-sm">
+                            <span>
+                                {gone.length === 1 ? "كتاب من الحجز اتباع" : `${gone.length} كتب من الحجز اتباعوا`} قبل ما تبعت.
+                            </span>
+                            <button type="button" className="font-medium text-stamp underline" onClick={() => gone.forEach((g) => remove(g.id || g))}>
+                                شيلهم
+                            </button>
                         </div>
+                    )}
 
-                        {/* ملخص الطلب */}
-                        <motion.div
-                            initial={{ opacity: 0, x: 50 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            className="lg:sticky lg:top-24 h-fit"
-                        >
-                            <div className="bg-gradient-to-br from-blue-600 to-indigo-700 text-white rounded-2xl p-8 shadow-2xl">
-                                <h3 className="text-2xl font-bold mb-6 text-center">ملخص الطلب</h3>
-                                <div className="space-y-4 mb-8">
-                                    <div className="flex justify-between text-lg">
-                                        <span>عدد الكتب:</span>
-                                        <span className="font-bold">{cart.length}</span>
-                                    </div>
-                                    <div className="flex justify-between text-xl">
-                                        <span>الإجمالي:</span>
-                                        <span className="font-extrabold text-3xl">
-                                            {totalPrice.toFixed(2)} ج.م
+                    <ul className="divide-y divide-line border-y border-line">
+                        {[...items, ...gone.filter((g) => g.id)].map((b) => {
+                            const sold = b.status === "sold";
+                            return (
+                                <li key={b.id} className="flex gap-4 py-4">
+                                    <Link to={`/book/${b.id}`} className="shrink-0">
+                                        <img
+                                            src={b.images[0] ? thumb(b.images[0], 160) : "/placeholder.svg"}
+                                            alt=""
+                                            className={`h-28 w-20 rounded-sm object-cover ${sold ? "grayscale opacity-60" : ""}`}
+                                        />
+                                    </Link>
+                                    <div className="flex flex-1 flex-col">
+                                        <Link to={`/book/${b.id}`} className="font-bold hover:text-nile">
+                                            {b.title}
+                                        </Link>
+                                        <span className="text-sm text-muted">{b.author}</span>
+                                        <span className="mt-auto">
+                                            {sold ? <span className="text-sm text-stamp">اتباع</span> : <span className="price-tag">{b.price} ج.م</span>}
                                         </span>
                                     </div>
-                                </div>
-
-                                <div className="space-y-4">
-                                    <a
-                                        href={whatsappUrl}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="block w-full bg-green-500 hover:bg-green-600 text-white text-center py-5 rounded-2xl font-bold text-xl shadow-lg transition transform hover:scale-105 flex items-center justify-center gap-3"
-                                    >
-                                        <FaWhatsapp size={28} />
-                                        إرسال الطلب عبر واتساب
-                                    </a>
-
                                     <button
-                                        onClick={clearCart}
-                                        className="w-full bg-red-500 hover:bg-red-600 text-white py-4 rounded-2xl font-bold transition"
+                                        type="button"
+                                        onClick={() => remove(b.id)}
+                                        aria-label={`شيل ${b.title}`}
+                                        className="grid h-10 w-10 place-items-center self-start rounded-full text-muted hover:bg-paper hover:text-ink"
                                     >
-                                        إفراغ السلة
+                                        <FiX size={20} />
                                     </button>
-                                </div>
-                            </div>
-                        </motion.div>
-                    </div>
+                                </li>
+                            );
+                        })}
+                    </ul>
                 </div>
 
-                {/* زر واتساب عائم */}
-                <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="fixed bottom-6 left-6 z-50 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white p-5 rounded-full shadow-2xl flex items-center gap-3 text-lg font-bold transition transform hover:scale-110"
-                >
-                    <FaWhatsapp size={32} />
-                    <span className="hidden sm:inline">إرسال الطلب</span>
-                </a>
+                <aside className="h-fit rounded-sm bg-sheet p-6 lg:sticky lg:top-24">
+                    <div className="flex items-baseline justify-between">
+                        <span className="text-muted">{items.length} كتاب</span>
+                        <span className="text-3xl font-bold">{total} ج.م</span>
+                    </div>
+                    <p className="mt-2 text-sm text-muted">
+                        الشحن بالبريد من {STORE.shippingFrom} جنيه حسب الوزن، أو استلم ببلاش يوم {STORE.marketDay} في {STORE.market}.
+                    </p>
+                    <a
+                        href={items.length ? whatsappLink(message) : undefined}
+                        aria-disabled={!items.length}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`btn-whatsapp mt-6 w-full py-3 text-lg ${items.length ? "" : "pointer-events-none opacity-50"}`}
+                    >
+                        <FaWhatsapp size={22} aria-hidden /> ابعت الحجز على واتساب
+                    </a>
+                    <button type="button" onClick={clear} className="mt-3 w-full py-2 text-sm text-muted hover:text-ink">
+                        فضّي القايمة
+                    </button>
+                </aside>
             </div>
-        </>
+        </div>
     );
 }

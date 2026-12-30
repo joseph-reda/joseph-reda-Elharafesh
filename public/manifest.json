@@ -1,15 +1,17 @@
 {
     "name": "مكتبة الحرافيش",
     "short_name": "الحرافيش",
+    "lang": "ar",
+    "dir": "rtl",
     "start_url": "/",
     "display": "standalone",
-    "background_color": "#f9fafb",
-    "theme_color": "#4F46E5",
+    "background_color": "#E9E7E0",
+    "theme_color": "#0E4A37",
     "icons": [
         {
-            "src": "/images/logo.png",
+            "src": "/logo.jpeg",
             "sizes": "192x192",
-            "type": "image/png"
+            "type": "image/jpeg"
         }
     ]
 }

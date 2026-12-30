@@ -1,28 +1,22 @@
 // src/firebase.js
-
-// 🔹 استيراد الدوال المطلوبة من Firebase SDK
 import { initializeApp } from "firebase/app";
 import { getDatabase } from "firebase/database";
-import { getStorage } from "firebase/storage"; // ✅ لإدارة الصور لاحقًا
+import { getAuth } from "firebase/auth";
 
-// 🔹 إعدادات Firebase الخاصة بمشروعك
+// إعدادات Firebase للويب مش سر، الحماية الحقيقية في قواعد قاعدة البيانات (database.rules.json).
+// تقدر تغيّرها من متغيرات البيئة على Vercel من غير ما تلمس الكود.
+const env = process.env;
 const firebaseConfig = {
-    apiKey: "AIzaSyDosJvnIDu9Ronovg5zcHs3Xq7UkFYTrDs",
-    authDomain: "elharafesh-b8066.firebaseapp.com",
-    databaseURL: "https://elharafesh-b8066-default-rtdb.firebaseio.com",
-    projectId: "elharafesh-b8066",
-    storageBucket: "elharafesh-b8066.appspot.com", // ✅ تم تصحيح النطاق
-    messagingSenderId: "250437766537",
-    appId: "1:250437766537:web:bd513de6004f0020902558",
-    measurementId: "G-2WFM4T8MHK",
+    apiKey: env.REACT_APP_FIREBASE_API_KEY || "AIzaSyDosJvnIDu9Ronovg5zcHs3Xq7UkFYTrDs",
+    authDomain: env.REACT_APP_FIREBASE_AUTH_DOMAIN || "elharafesh-b8066.firebaseapp.com",
+    databaseURL:
+        env.REACT_APP_FIREBASE_DATABASE_URL ||
+        "https://elharafesh-b8066-default-rtdb.firebaseio.com",
+    projectId: env.REACT_APP_FIREBASE_PROJECT_ID || "elharafesh-b8066",
+    appId: env.REACT_APP_FIREBASE_APP_ID || "1:250437766537:web:bd513de6004f0020902558",
 };
 
-// 🔹 تهيئة تطبيق Firebase
 const app = initializeApp(firebaseConfig);
 
-// 🔹 الاتصال بقاعدة البيانات والتخزين
-const db = getDatabase(app);
-const storage = getStorage(app);
-
-// ✅ تصديرهم لاستخدامهم في جميع الملفات
-export { db, storage };
+export const db = getDatabase(app);
+export const auth = getAuth(app);

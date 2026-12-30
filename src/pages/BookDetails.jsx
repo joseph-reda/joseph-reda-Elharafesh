@@ -14,8 +14,18 @@ import NotFound from "./NotFound";
 
 export default function BookDetails() {
     const { id } = useParams();
-    const { data: book, isLoading, error, refetch } = useBook(id);
-    const { data: books = [] } = useBooks();
+    const single = useBook(id);
+    const list = useBooks();
+    const books = useMemo(() => list.data || [], [list.data]);
+    // الكتاب من طلبه هو، أو من القائمة لو اتحملت الأول
+    const book = single.data || books.find((b) => b.id === id) || null;
+    // القائمة فيها كل الكتب، فلو اتحملت والكتاب مش فيها يبقى مش موجود
+    const isLoading = !book && (list.isLoading || (single.isLoading && !list.data));
+    const error = !book && single.error && list.error;
+    const refetch = () => {
+        single.refetch();
+        list.refetch();
+    };
     const { has, toggle } = useCart();
     const { isAdmin } = useAuth();
 
@@ -66,7 +76,7 @@ export default function BookDetails() {
 
                     <div className="mt-6 flex items-center gap-4">
                         {sold ? (
-                            <span className="stamp text-xl">اتباع</span>
+                            <span className="text-lg text-muted line-through">{book.price} ج.م</span>
                         ) : (
                             <span className="price-tag text-2xl">{book.price} ج.م</span>
                         )}

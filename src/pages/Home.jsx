@@ -9,7 +9,7 @@ import { CATEGORIES, STORE } from "../config";
 
 function Hero({ available, covers }) {
     return (
-        <section className="mx-auto grid max-w-shelf items-center gap-10 px-4 pb-14 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-16">
+        <section className="mx-auto grid max-w-shelf items-center gap-10 overflow-x-clip px-4 pb-14 pt-10 md:grid-cols-[1.1fr_1fr] md:pt-16">
             <div>
                 <h1 className="font-display text-6xl leading-[1.15] text-nile md:text-8xl">الحرافيش</h1>
                 <p className="mt-4 max-w-md text-lg text-ink/85 md:text-xl">

@@ -49,8 +49,8 @@
     .stamp {
         @apply inline-block rounded-md border-[3px] border-stamp px-3 py-1 font-display text-2xl text-stamp;
         transform: rotate(-12deg);
-        background: rgba(246, 245, 241, 0.85);
-        mix-blend-mode: multiply;
+        background: rgba(246, 245, 241, 0.94);
+        box-shadow: 0 6px 18px -8px rgba(23, 35, 30, 0.6);
     }
 }
 
